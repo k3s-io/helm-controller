@@ -343,6 +343,14 @@ func TestDeleteArgs(t *testing.T) {
 	assert.Equal("delete", stringArgs)
 }
 
+func TestClampForceConflicts(t *testing.T) {
+	assert := assert.New(t)
+	assert.False(clampForceConflicts(v1.ServerSideFalse, true), "force-conflicts without server-side apply is invalid")
+	assert.True(clampForceConflicts(v1.ServerSideTrue, true))
+	assert.True(clampForceConflicts(v1.ServerSideAuto, true))
+	assert.False(clampForceConflicts(v1.ServerSideTrue, false))
+}
+
 func TestDriverField(t *testing.T) {
 	tests := []struct {
 		name     string

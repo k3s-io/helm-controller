@@ -631,7 +631,7 @@ func (c *Controller) getJobAndRelatedResources(chart *v1.HelmChart) (*batch.Job,
 	// and recreated if the hash of the HelmChartConfig changes while it is being processed
 	setFailurePolicy(job, failurePolicy)
 	setServerSide(job, serverSide)
-	setForceConflicts(job, forceConflicts)
+	setForceConflicts(job, clampForceConflicts(serverSide, forceConflicts))
 	setBackOffLimit(job, backOffLimit)
 	hashObjects(job, objects...)
 
@@ -1495,6 +1495,15 @@ func setServerSide(job *batch.Job, serverSide v1.ServerSide) {
 		Name:  "SERVER_SIDE",
 		Value: string(serverSide),
 	})
+}
+
+// clampForceConflicts forces off force-conflicts when server-side apply is off:
+// helm rejects that combination outright, and takeOwnership forces serverSide off.
+func clampForceConflicts(serverSide v1.ServerSide, forceConflicts bool) bool {
+	if serverSide == v1.ServerSideFalse {
+		return false
+	}
+	return forceConflicts
 }
 
 func setForceConflicts(job *batch.Job, forceConflicts bool) {
