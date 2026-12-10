@@ -143,11 +143,10 @@ spec:
                   optionalOldSelf: true
                   rule: '!oldSelf.hasValue() || self == oldSelf.value()'
               failurePolicy:
-                default: reinstall
                 description: |-
                   Configures handling of failed chart installation or upgrades.
                   - `abort` will take no action and leave the chart in a failed state so that the administrator can manually resolve the error.
-                  - `reinstall` will perform a clean uninstall and reinstall of the chart; this is the default behavior.
+                  - `reinstall` will perform a clean uninstall and reinstall of the chart; this is the default behavior if the field is unset both here, and on the corresponding HelmChartConfig resource.
                   - `retry` will attempt to retry the install or upgrade whenever chart configuration changes.
                 enum:
                 - abort
