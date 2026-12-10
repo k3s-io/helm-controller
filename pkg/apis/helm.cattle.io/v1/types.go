@@ -122,9 +122,9 @@ type HelmChartSpec struct {
 	Timeout *metav1.Duration `json:"timeout,omitempty"`
 	// Configures handling of failed chart installation or upgrades.
 	// - `abort` will take no action and leave the chart in a failed state so that the administrator can manually resolve the error.
-	// - `reinstall` will perform a clean uninstall and reinstall of the chart; this is the default behavior.
+	// - `reinstall` will perform a clean uninstall and reinstall of the chart; this is the default behavior if the field is unset both here, and on the corresponding HelmChartConfig resource.
 	// - `retry` will attempt to retry the install or upgrade whenever chart configuration changes.
-	// +kubebuilder:default=reinstall
+	// +optional
 	FailurePolicy FailurePolicy `json:"failurePolicy,omitempty"`
 	// Reference to Secret of type kubernetes.io/basic-auth holding Basic auth credentials for the Chart repo.
 	AuthSecret *corev1.LocalObjectReference `json:"authSecret,omitempty"`
@@ -186,27 +186,32 @@ type HelmChartConfig struct {
 type HelmChartConfigSpec struct {
 	// Override complex Chart values via structured YAML. Takes precedence over options set via valuesContent.
 	// Helm CLI positional argument/flag: `--values`
+	// +optional
 	Values *apiextv1.JSON `json:"values,omitempty"`
 	// Override complex Chart values via inline YAML content.
 	// Helm CLI positional argument/flag: `--values`
+	// +optional
 	ValuesContent string `json:"valuesContent,omitempty"`
 	// Override complex Chart values via references to external Secrets.
 	// Helm CLI positional argument/flag: `--values`
+	// +optional
 	ValuesSecrets []SecretSpec `json:"valuesSecrets,omitempty"`
 	// Configures handling of failed chart installation or upgrades.
 	// - `abort` will take no action and leave the chart in a failed state so that the administrator can manually resolve the error.
-	// - `reinstall` will perform a clean uninstall and reinstall of the chart; this is the default behavior.
+	// - `reinstall` will perform a clean uninstall and reinstall of the chart; this is the default behavior if the field is unset both here, and on the corresponding HelmChart resource.
 	// - `retry` will attempt to retry the install or upgrade whenever chart configuration changes.
-	// +kubebuilder:default=reinstall
+	// +optional
 	FailurePolicy FailurePolicy `json:"failurePolicy,omitempty"`
 	// Set to true if helm should enable server-side apply when updating objects. Defaults to `true` for install, and `auto` for upgrade.
 	// - `true` enables server-side apply.
 	// - `false` disables server-side apply.
 	// - `auto` enables server-side apply if the chart was installed with server-side apply enabled.
 	// Helm CLI positional argument/flag: `--server-side`
+	// +optional
 	ServerSide ServerSide `json:"serverSide,omitempty"`
 	// Set to true if helm should configure server-side apply to force changes when conflicts arise in ownership of managed fields.
 	// Helm CLI positional argument/flag: `--force-conflicts`
+	// +optional
 	ForceConflicts *bool `json:"forceConflicts,omitempty"`
 }
 
