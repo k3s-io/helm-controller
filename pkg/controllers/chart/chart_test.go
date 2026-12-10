@@ -44,82 +44,82 @@ func TestHashObjects(t *testing.T) {
 		{
 			name: "No Values",
 			args: args{
-				hash: "SHA256=4385F5C300F9690378A0409660D135ECEFF36840A88330BF30C314F012CB3405",
+				hash: "SHA256=7297B86B4024918EC1CFD647D53090AF7B4079B3649F14AE9E0E0196C80A8CCA",
 			},
 		}, {
 			name: "No Values (bootstrap)",
 			args: args{
-				hash:      "SHA256=4385F5C300F9690378A0409660D135ECEFF36840A88330BF30C314F012CB3405",
+				hash:      "SHA256=7297B86B4024918EC1CFD647D53090AF7B4079B3649F14AE9E0E0196C80A8CCA",
 				bootstrap: true,
 			},
 		}, {
 			name: "Chart Only (bootstrap)",
 			args: args{
-				hash:               "SHA256=E24586E15C6F77E15F10879C012AB2DEECACED016D823FA037BE11CC9E3FE7CC",
+				hash:               "SHA256=B74E3B033C2B3993AC4C94FEEF6AEA0E3E47B942974AF07E8CB75B6ABDB89CCE",
 				chartValuesContent: "foo: bar\n",
 				bootstrap:          true,
 			},
 		}, {
 			name: "Chart Only 1",
 			args: args{
-				hash:               "SHA256=E24586E15C6F77E15F10879C012AB2DEECACED016D823FA037BE11CC9E3FE7CC",
+				hash:               "SHA256=B74E3B033C2B3993AC4C94FEEF6AEA0E3E47B942974AF07E8CB75B6ABDB89CCE",
 				chartValuesContent: "foo: bar\n",
 			},
 		}, {
 			name: "Chart Only 2",
 			args: args{
-				hash:               "SHA256=E0A5F8F4D6262FED346D3421C5E08E56C5054E816450886CEEAC1CFD7CC7211D",
+				hash:               "SHA256=2CBAD9D7CA16C8762C3C9BAE0CA153A057C667A7B51B471B5B2DC29FCA97FA50",
 				chartValuesContent: "foo:\n  a: true\n  b: 1\n  c: 'true'\n",
 			},
 		}, {
 			name: "Chart Only 3",
 			args: args{
-				hash:               "SHA256=535EBA36624A97BF560A83AEEEDBDC25C91E8C071AD7A17177A35EA675B854BC",
+				hash:               "SHA256=AA9558209A040FBAFEF2D74BEB6D50179A9E99F1C8B2A5853E19DA167AD245CC",
 				chartValuesContent: "{}",
 			},
 		}, {
 			name: "Chart Only 4",
 			args: args{
-				hash:        "SHA256=4379EF9855440FBFE46CEB2757F11F8B55D296BE906E0902124EBFD6CD5769C2",
+				hash:        "SHA256=0E626C90EA841E467EE8BFB518283822054EAD6625DF425DA4317B723548253F",
 				chartValues: "foo: bar\n",
 			},
 		}, {
 			name: "Config Only (bootstrap)",
 			args: args{
-				hash:                "SHA256=E435D3F8FFF61352367AD69879AA138C0C7DEBB340D1257FE21B977A80DE10E7",
+				hash:                "SHA256=9C5A74031FE6CB4B4D10F466BF0BDDF2F1AA66E060051B4187D77E8932EEC600",
 				configValuesContent: "foo: baz\n",
 				bootstrap:           true,
 			},
 		}, {
 			name: "Config Only 1",
 			args: args{
-				hash:                "SHA256=E435D3F8FFF61352367AD69879AA138C0C7DEBB340D1257FE21B977A80DE10E7",
+				hash:                "SHA256=9C5A74031FE6CB4B4D10F466BF0BDDF2F1AA66E060051B4187D77E8932EEC600",
 				configValuesContent: "foo: baz\n",
 			},
 		}, {
 			name: "Config Only 2",
 			args: args{
-				hash:                "SHA256=7B9C4952EC443C295DF98020BEFC372B163F5933A3436969072EE373CBC1E5FF",
+				hash:                "SHA256=2F88B650BCFB570651C85A096FBA8E14129110178A2B3A0CCA137CD593060C8D",
 				configValuesContent: "foo:\n  a: false\n  b: 0\n  c: 'false'\n",
 			},
 		}, {
 
 			name: "Config Only 3",
 			args: args{
-				hash:                "SHA256=B43F4A3C0183A02CAA2459AF5D5E894D98816C108DA33D734BFC373058741B2A",
+				hash:                "SHA256=663391AB97B57215F613FC750DBBBF1FD6D49B0421A613832EF3E29FD783E9BC",
 				configValuesContent: "{}",
 			},
 		}, {
 			name: "Config Only 4",
 			args: args{
-				hash:                "SHA256=3E5EDDE5838048DDB9BCBDDCAE939B0E89C77DF1A27CF35C236F5A0C21F87A6A",
+				hash:                "SHA256=73486718E973487EE318921C60950CFDB37786C56DB8B447E4B338C68D918B5F",
 				configValues:        "foo: bar\n",
 				configValuesContent: "foo: baz\n",
 			},
 		}, {
 			name: "Chart and Config (bootstrap)",
 			args: args{
-				hash:                "SHA256=77900B0D3548B4A19555F246BF7ED01B0F3585BDE3CA6F78037FC74AF8AE3B6A",
+				hash:                "SHA256=8F0DA22B26D8368490D902FDD5E652EBFAC0CAF6C6D6B67353C1D95890AF88A2",
 				chartValuesContent:  "foo: bar\n",
 				configValuesContent: "foo: baz\n",
 				bootstrap:           true,
@@ -127,28 +127,28 @@ func TestHashObjects(t *testing.T) {
 		}, {
 			name: "Chart and Config 1",
 			args: args{
-				hash:                "SHA256=77900B0D3548B4A19555F246BF7ED01B0F3585BDE3CA6F78037FC74AF8AE3B6A",
+				hash:                "SHA256=8F0DA22B26D8368490D902FDD5E652EBFAC0CAF6C6D6B67353C1D95890AF88A2",
 				chartValuesContent:  "foo: bar\n",
 				configValuesContent: "foo: baz\n",
 			},
 		}, {
 			name: "Chart and Config 2",
 			args: args{
-				hash:                "SHA256=0121CC83BC84873ABABC8BAF9333C08E2C76AEC17DB1DBAF4032866DE5204B99",
+				hash:                "SHA256=A4A074A7F4D3262C6F9DD9263ED5827011A2F0D528EB5A9E941FD004241A3DFA",
 				chartValuesContent:  "foo:\n  a: true\n  b: 1\n  c: 'true'\n",
 				configValuesContent: "bar:\n  a: false\n  b: 0\n  c: 'false'\n",
 			},
 		}, {
 			name: "Chart and Config 3",
 			args: args{
-				hash:         "SHA256=423D8526B4AA2F006EDCA89C2D36D805611C6B5FD60B13F803E1356C50577894",
+				hash:         "SHA256=6B4852238EFBAF17280DD03003B1A3A4FEED21B7B8B36FB31F015C6C6DF127AA",
 				chartValues:  "foo: bar\n",
 				configValues: "foo: baz\n",
 			},
 		}, {
 			name: "Chart and Config 4",
 			args: args{
-				hash:                "SHA256=216187F476A2899B0705D8310FEF97A07062800829D2F073FFE6B222D0E667DB",
+				hash:                "SHA256=CEC45F4C4AD37A33967A21C9389481B1B3487B6432CD4A7ED66652999C833FA0",
 				chartValues:         "foo:\n  a: true\n  b: 1\n  c: 'true'\n",
 				chartValuesContent:  "foo:\n  a: true\n  b: 1\n  c: 'true'\n",
 				configValues:        "bar:\n  a: false\n  b: 0\n  c: 'false'\n",
@@ -158,7 +158,7 @@ func TestHashObjects(t *testing.T) {
 			// note: both deleted charts have the same hash, as values secrets and content configmaps are not generated when deleting
 			name: "Deleted 1",
 			args: args{
-				hash:                "SHA256=2EC935BC409091935F60E251DB43B93F7412D12F77FD64720A3CBE50019AA734",
+				hash:                "SHA256=E4736EB216277509D2AB4C319D2F665699A2D0172B515D874873616C5C15B147",
 				chartValues:         "foo:\n  a: true\n  b: 1\n  c: 'true'\n",
 				chartValuesContent:  "foo:\n  a: true\n  b: 1\n  c: 'true'\n",
 				configValues:        "bar:\n  a: false\n  b: 0\n  c: 'false'\n",
@@ -168,7 +168,7 @@ func TestHashObjects(t *testing.T) {
 		}, {
 			name: "Deleted 2",
 			args: args{
-				hash:        "SHA256=2EC935BC409091935F60E251DB43B93F7412D12F77FD64720A3CBE50019AA734",
+				hash:        "SHA256=E4736EB216277509D2AB4C319D2F665699A2D0172B515D874873616C5C15B147",
 				chartValues: "foo:\n  a: true\n  b: 1\n  c: 'true'\n",
 				deleted:     true,
 			},
