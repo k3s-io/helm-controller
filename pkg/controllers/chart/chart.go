@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/distribution/reference"
 	v1 "github.com/k3s-io/helm-controller/pkg/apis/helm.cattle.io/v1"
 	"github.com/k3s-io/helm-controller/pkg/controllers/extjson"
 	helmcontroller "github.com/k3s-io/helm-controller/pkg/generated/controllers/helm.cattle.io/v1"
@@ -861,6 +862,15 @@ func job(chart *v1.HelmChart, apiServerPort string) (*batch.Job, *corev1.Secret,
 	podSecurityContext := defaultPodSecurityContext.DeepCopy()
 	securityContext := defaultSecurityContext.DeepCopy()
 
+	// set pull policy to Always if using latest tag for job image
+	pullPolicy := corev1.PullIfNotPresent
+	if normalized, err := reference.ParseDockerRef(jobImage); err == nil {
+		normalized = reference.TagNameOnly(normalized)
+		if tagged, ok := (normalized).(reference.NamedTagged); ok && tagged.Tag() == "latest" {
+			pullPolicy = corev1.PullAlways
+		}
+	}
+
 	job := &batch.Job{
 		TypeMeta: metav1.TypeMeta{
 			APIVersion: "batch/v1",
@@ -888,7 +898,7 @@ func job(chart *v1.HelmChart, apiServerPort string) (*batch.Job, *corev1.Secret,
 						{
 							Name:            "helm",
 							Image:           jobImage,
-							ImagePullPolicy: corev1.PullIfNotPresent,
+							ImagePullPolicy: pullPolicy,
 							Args:            args(chart),
 							Env: []corev1.EnvVar{
 								{
