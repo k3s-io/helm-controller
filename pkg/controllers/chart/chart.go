@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/distribution/reference"
 	v1 "github.com/k3s-io/helm-controller/pkg/apis/helm.cattle.io/v1"
@@ -71,6 +72,10 @@ const (
 	// jobs that the core Kubernetes job controller will not act on.
 	AnnotationJobManager = "helmcharts.helm.cattle.io/job-manager"
 	DefaultJobManager    = "kubernetes.io/job-controller"
+
+	// delay between attempts to retry a failed release, doubled after each failure
+	retryBaseDelay = 10 * time.Second
+	retryMaxDelay  = 6 * time.Minute
 )
 
 var (
@@ -106,7 +111,7 @@ type Controller struct {
 	logger          klog.Logger
 	apply           apply.Apply
 	recorder        record.EventRecorder
-	helms           helmcontroller.HelmChartClient
+	helms           helmcontroller.HelmChartController
 	helmCache       helmcontroller.HelmChartCache
 	confs           helmcontroller.HelmChartConfigClient
 	confCache       helmcontroller.HelmChartConfigCache
@@ -652,6 +657,7 @@ func (c *Controller) getJobAndRelatedResources(chart *v1.HelmChart) (*batch.Job,
 		"release.revision", release.revision,
 		"release.hash", release.hash,
 		"release.status", release.status,
+		"release.failures", release.failures,
 	)
 
 	if c.jobComplete(chart) {
@@ -663,6 +669,15 @@ func (c *Controller) getJobAndRelatedResources(chart *v1.HelmChart) (*batch.Job,
 					"chart.name", fmt.Sprintf("%s/%s", chart.Namespace, chart.Name),
 				)
 				return job, nil, generic.ErrSkip
+			}
+			// with the retry policy, the job completes when it has stored a failed release. Delay
+			// the next attempt, unless the configuration has changed since that release.
+			if retryNeedsDelay(failurePolicy, release, configHash) {
+				if retryAt := c.retryTime(chart, release.failures); time.Until(retryAt) > 0 {
+					c.recorder.Eventf(chart, corev1.EventTypeWarning, "RetryBackoff", "Release has failed at least %d times, retrying at %s", release.failures, retryAt.UTC().Format(time.RFC3339))
+					c.helms.EnqueueAfter(chart.Namespace, chart.Name, time.Until(retryAt))
+					return job, nil, generic.ErrSkip
+				}
 			}
 			c.logger.V(1).Info("Job is completed but release status or hash is incorrect",
 				"chart.name", fmt.Sprintf("%s/%s", chart.Namespace, chart.Name),
@@ -804,21 +819,54 @@ func (c *Controller) setJobSuspended(chart *v1.HelmChart, suspend bool) error {
 	return err
 }
 
+// retryNeedsDelay returns true if the latest release is a failed attempt at the current
+// configuration, which the retry policy is about to repeat.
+func retryNeedsDelay(failurePolicy v1.FailurePolicy, rel release, configHash string) bool {
+	return failurePolicy == v1.FailurePolicyRetry && rel.status == "failed" && rel.hash == configHash
+}
+
+// retryTime returns the time at which a release that has failed the given number
+// of times in a row may be retried, counting from completion of the last job.
+func (c *Controller) retryTime(chart *v1.HelmChart, failures int64) time.Time {
+	job, err := c.jobCache.Get(chart.Namespace, jobName(chart))
+	if err != nil || job.Status.CompletionTime == nil {
+		return time.Time{}
+	}
+	return job.Status.CompletionTime.Add(retryDelay(failures))
+}
+
+func retryDelay(failures int64) time.Duration {
+	delay := retryBaseDelay
+	for ; failures > 1 && delay < retryMaxDelay; failures-- {
+		delay *= 2
+	}
+	return min(delay, retryMaxDelay)
+}
+
 type release struct {
 	revision int64
 	hash     string
 	status   string
+	// failures is the number of consecutive failed revisions with the same hash, ending at this one
+	failures int64
 }
 
 // latestRelease returns info for the release with the highest version, from the provided list of objects.
 func latestRelease(objects []metav1.ObjectMeta) (release, error) {
 	rel := release{}
+	revisions := map[int64]map[string]string{}
 	for _, obj := range objects {
-		if sv, err := strconv.ParseInt(obj.Labels["version"], 10, 64); err == nil && sv > rel.revision {
-			rel.revision = sv
-			rel.status = obj.Labels["status"]
-			rel.hash = obj.Labels[KeyConfigHash]
+		if sv, err := strconv.ParseInt(obj.Labels["version"], 10, 64); err == nil {
+			revisions[sv] = obj.Labels
+			if sv > rel.revision {
+				rel.revision = sv
+				rel.status = obj.Labels["status"]
+				rel.hash = obj.Labels[KeyConfigHash]
+			}
 		}
+	}
+	for v := rel.revision; revisions[v]["status"] == "failed" && revisions[v][KeyConfigHash] == rel.hash; v-- {
+		rel.failures++
 	}
 	return rel, nil
 }
