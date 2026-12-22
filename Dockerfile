@@ -56,7 +56,7 @@ FROM scratch AS crds
 COPY --from=builder /src/pkg/crds/yaml/generated/ /
 COPY --from=builder /src/doc/helmchart.md /tmp_doc/
 
-FROM alpine:3.24 AS production
+FROM alpine:3.25 AS production
 # same as klipper-helm
 RUN apk --no-cache upgrade && \
     apk del apk-tools zlib libcrypto3 libssl3
