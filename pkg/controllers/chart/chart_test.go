@@ -396,6 +396,13 @@ func TestMaxReleaseRevision(t *testing.T) {
 			{Labels: map[string]string{"owner": "helm"}},
 			{Labels: map[string]string{"version": "5"}},
 		}, release{revision: 5}},
+		{"failures counted back to the last other status or hash", []metav1.ObjectMeta{
+			{Labels: map[string]string{"version": "1", "status": "failed", KeyConfigHash: "B"}},
+			{Labels: map[string]string{"version": "2", "status": "deployed", KeyConfigHash: "A"}},
+			{Labels: map[string]string{"version": "3", "status": "failed", KeyConfigHash: "C"}},
+			{Labels: map[string]string{"version": "5", "status": "failed", KeyConfigHash: "B"}},
+			{Labels: map[string]string{"version": "4", "status": "failed", KeyConfigHash: "B"}},
+		}, release{revision: 5, status: "failed", hash: "B", failures: 2}},
 	}
 
 	for _, tt := range tests {
@@ -406,6 +413,22 @@ func TestMaxReleaseRevision(t *testing.T) {
 			assert.Equal(tt.expected, got)
 		})
 	}
+}
+
+func TestRetryNeedsDelay(t *testing.T) {
+	assert := assert.New(t)
+	failed := release{status: "failed", hash: "A"}
+	assert.True(retryNeedsDelay(v1.FailurePolicyRetry, failed, "A"))
+	assert.False(retryNeedsDelay(v1.FailurePolicyReinstall, failed, "A"), "other policy")
+	assert.False(retryNeedsDelay(v1.FailurePolicyRetry, failed, "B"), "changed configuration")
+	assert.False(retryNeedsDelay(v1.FailurePolicyRetry, release{status: "deployed", hash: "A"}, "A"), "not failed")
+}
+
+func TestRetryDelay(t *testing.T) {
+	assert := assert.New(t)
+	assert.Equal(10*time.Second, retryDelay(1))
+	assert.Equal(40*time.Second, retryDelay(3))
+	assert.Equal(6*time.Minute, retryDelay(100))
 }
 
 func TestGetChartReleaseRevision(t *testing.T) {

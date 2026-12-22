@@ -323,6 +323,60 @@ var _ = Describe("HelmChart Controller Tests", Ordered, func() {
 		})
 	})
 
+	Context("When an upgrade keeps failing with spec.failurePolicy=retry", func() {
+		var (
+			err   error
+			chart *v1.HelmChart
+		)
+		// revision 1 stays deployed until an upgrade succeeds
+		upgraded := ContainElement(HaveField("ObjectMeta.Labels", And(
+			HaveKeyWithValue("status", "deployed"),
+			Not(HaveKeyWithValue("version", "1")),
+		)))
+		BeforeAll(func() {
+			chart = framework.NewHelmChart("traefik-retry", "stable/traefik", "1.86.1", "v3", "", "",
+				map[string]intstr.IntOrString{"rbac.enabled": intstr.FromString("true")})
+			chart.Spec.FailurePolicy = "retry"
+			chart, err = framework.CreateHelmChart(chart, framework.Namespace)
+			Expect(err).ToNot(HaveOccurred())
+			Eventually(framework.ListSecretReleases, 120*time.Second, 5*time.Second).WithArguments(chart).Should(
+				ContainElement(HaveField("ObjectMeta.Labels", HaveKeyWithValue("status", "deployed"))),
+			)
+		})
+		It("Should delay retries while the values are unchanged", func() {
+			chart, err = framework.GetHelmChart(chart.Name, chart.Namespace)
+			Expect(err).ToNot(HaveOccurred())
+			// the apiserver rejects this annotation key
+			chart.Spec.ValuesContent = "service:\n  annotations:\n    \"bad key/x/y\": x\n"
+			chart, err = framework.UpdateHelmChart(chart, framework.Namespace)
+			Expect(err).ToNot(HaveOccurred())
+			count := func(releases []corev1.Secret) int { return len(releases) }
+			// revision 1, a failed upgrade and at least one retry of it
+			Eventually(framework.ListSecretReleases, 120*time.Second, 5*time.Second).WithArguments(chart).Should(
+				WithTransform(count, BeNumerically(">=", 3)),
+			)
+			// delays of 10, 20 and 40 seconds allow no more than four failures here; without them it is retried every few seconds
+			Consistently(framework.ListSecretReleases, 75*time.Second, 5*time.Second).WithArguments(chart).Should(
+				WithTransform(count, BeNumerically("<=", 5)),
+			)
+		})
+		It("Should apply changed values without waiting", func() {
+			chart, err = framework.GetHelmChart(chart.Name, chart.Namespace)
+			Expect(err).ToNot(HaveOccurred())
+			chart.Spec.ValuesContent = ""
+			chart, err = framework.UpdateHelmChart(chart, framework.Namespace)
+			Expect(err).ToNot(HaveOccurred())
+			Eventually(framework.ListSecretReleases, 60*time.Second, 2*time.Second).WithArguments(chart).Should(upgraded)
+		})
+		AfterAll(func() {
+			err = framework.DeleteHelmChart(chart.Name, chart.Namespace)
+			Expect(err).ToNot(HaveOccurred())
+
+			Eventually(getHelmChartIgnoreNotFound, 120*time.Second, 5*time.Second).WithArguments(chart.Name, chart.Namespace).Should(BeNil())
+			Eventually(framework.ListSecretReleases, 120*time.Second, 5*time.Second).WithArguments(chart).Should(HaveLen(0))
+		})
+	})
+
 	Context("When a HelmChart is created with spec.takeOwnership=true", func() {
 		var (
 			err     error

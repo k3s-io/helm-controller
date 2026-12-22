@@ -123,7 +123,7 @@ type HelmChartSpec struct {
 	// Configures handling of failed chart installation or upgrades.
 	// - `abort` will take no action and leave the chart in a failed state so that the administrator can manually resolve the error.
 	// - `reinstall` will perform a clean uninstall and reinstall of the chart; this is the default behavior if the field is unset both here, and on the corresponding HelmChartConfig resource.
-	// - `retry` will attempt to retry the install or upgrade whenever chart configuration changes.
+	// - `retry` will attempt to retry the install or upgrade whenever chart configuration changes. A failure with unchanged configuration is retried with exponential backoff, from 10 seconds up to 6 minutes.
 	// +optional
 	FailurePolicy FailurePolicy `json:"failurePolicy,omitempty"`
 	// Reference to Secret of type kubernetes.io/basic-auth holding Basic auth credentials for the Chart repo.
@@ -199,7 +199,7 @@ type HelmChartConfigSpec struct {
 	// Configures handling of failed chart installation or upgrades.
 	// - `abort` will take no action and leave the chart in a failed state so that the administrator can manually resolve the error.
 	// - `reinstall` will perform a clean uninstall and reinstall of the chart; this is the default behavior if the field is unset both here, and on the corresponding HelmChart resource.
-	// - `retry` will attempt to retry the install or upgrade whenever chart configuration changes.
+	// - `retry` will attempt to retry the install or upgrade whenever chart configuration changes. A failure with unchanged configuration is retried with exponential backoff, from 10 seconds up to 6 minutes.
 	// +optional
 	FailurePolicy FailurePolicy `json:"failurePolicy,omitempty"`
 	// Set to true if helm should enable server-side apply when updating objects. Defaults to `true` for install, and `auto` for upgrade.
